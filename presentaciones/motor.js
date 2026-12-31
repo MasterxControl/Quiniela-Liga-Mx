@@ -1,5 +1,5 @@
 /*==========================================================
-    MOTOR DE PRESENTACIONES — MODO ESTÁTICO
+    MOTOR DE PRESENTACIONES
 ==========================================================*/
 
 
@@ -76,35 +76,111 @@ PRESENTACION.jornada_id =
 
     /*
     --------------------------------------------------------
-    ASIGNACIÓN ESTÁTICA DE LA SAGA
+    OBTENER ANIMACIÓN ASIGNADA
     --------------------------------------------------------
-    
-    
-
-    IMPORTANTE:
-    Se conserva "db" en la firma de la función para que
-    iniciarSistema() no tenga que cambiar.
-    En este motor estático NO se consulta Supabase.
     */
 
-    const animaciones = {
+    if (!configuracion.jornada_id) {
 
-        "4":  "A009",
-        "5":  "A002"
+        console.error(
+            "❌ La presentación no tiene jornada_id"
+        );
 
-    };
+        return false;
+
+    }
+
+
+    const {
+        data: asignacion,
+        error
+    } = await db
+
+        .from("animaciones_asignadas")
+
+        .select(
+            "id, jornada_id, codigo_animacion, ciclo, torneo, estado, codigo_respaldo"
+        )
+
+        .eq(
+            "jornada_id",
+            configuracion.jornada_id
+        )
+
+        .order(
+            "id",
+            {
+                ascending: false
+            }
+        )
+
+        .limit(1)
+
+        .maybeSingle();
+
+
+    if (error) {
+
+        console.error(
+            "❌ Error obteniendo animación asignada:",
+            error
+        );
+
+        return false;
+
+    }
+
+
+    if (!asignacion) {
+
+        console.warn(
+            "⚠️ Esta jornada todavía no tiene animación asignada:",
+            configuracion.jornada_id
+        );
+
+        return false;
+
+    }
 
 
     ANIMACION =
-        animaciones[numero] || "A018";
+        asignacion.codigo_animacion;
 
 
     console.log(
-        "🎬 Animación ESTÁTICA:",
-        evento,
-        "→",
+        "🎬 Animación asignada:",
         ANIMACION
     );
+
+
+    console.log(
+        "🆔 Jornada:",
+        asignacion.jornada_id
+    );
+
+
+    console.log(
+        "🔄 Ciclo:",
+        asignacion.ciclo,
+        "Torneo:",
+        asignacion.torneo
+    );
+
+
+
+
+    /*
+    --------------------------------------------------------
+    MAPA DE ANIMACIONES
+    --------------------------------------------------------
+    */
+
+    
+
+// ANIMACION = "A009;
+
+
+
 
     /*
     --------------------------------------------------------
