@@ -1,5 +1,5 @@
 /*==========================================================
-    MOTOR DE PRESENTACIONES — MODO ESTÁTICO
+    MOTOR DE PRESENTACIONES
 ==========================================================*/
 
 
@@ -76,62 +76,111 @@ PRESENTACION.jornada_id =
 
     /*
     --------------------------------------------------------
-    ASIGNACIÓN ESTÁTICA DE LA SAGA
+    OBTENER ANIMACIÓN ASIGNADA
     --------------------------------------------------------
-    
-    J05 → A010
-    J06 → A011
-    J07 → A012
-    J08 → A013
-    J09 → A014
-    J10 → A015
-    J11 → A016
-    J12 → A017
-    J13 → A018
-    J14 → A019
-    J15 → A020
-    J16 → A021
-    J17 → A022
-
-    IMPORTANTE:
-    Se conserva "db" en la firma de la función para que
-    iniciarSistema() no tenga que cambiar.
-    En este motor estático NO se consulta Supabase.
     */
 
-    const animaciones = {
+    if (!configuracion.jornada_id) {
 
-		"1":  "A001",
-        "2":  "A002",
-        "3":  "A003",        
-		"4":  "A004",
-        "5":  "A005",
-        "6":  "A006",
-        "7":  "A007",
-        "8":  "A008",
-        "9":  "A009",
-        "10": "A010",
-        "11": "A011",
-        "12": "A012",
-        "13": "A013",
-        "14": "A014",
-        "15": "A015",
-        "16": "A016",
-        "17": "A017"
+        console.error(
+            "❌ La presentación no tiene jornada_id"
+        );
 
-    };
+        return false;
+
+    }
+
+
+    const {
+        data: asignacion,
+        error
+    } = await db
+
+        .from("animaciones_asignadas")
+
+        .select(
+            "id, jornada_id, codigo_animacion, ciclo, torneo, estado, codigo_respaldo"
+        )
+
+        .eq(
+            "jornada_id",
+            configuracion.jornada_id
+        )
+
+        .order(
+            "id",
+            {
+                ascending: false
+            }
+        )
+
+        .limit(1)
+
+        .maybeSingle();
+
+
+    if (error) {
+
+        console.error(
+            "❌ Error obteniendo animación asignada:",
+            error
+        );
+
+        return false;
+
+    }
+
+
+    if (!asignacion) {
+
+        console.warn(
+            "⚠️ Esta jornada todavía no tiene animación asignada:",
+            configuracion.jornada_id
+        );
+
+        return false;
+
+    }
 
 
     ANIMACION =
-        animaciones[numero] || "A001";
+        asignacion.codigo_animacion;
 
 
     console.log(
-        "🎬 Animación ESTÁTICA:",
-        evento,
-        "→",
+        "🎬 Animación asignada:",
         ANIMACION
     );
+
+
+    console.log(
+        "🆔 Jornada:",
+        asignacion.jornada_id
+    );
+
+
+    console.log(
+        "🔄 Ciclo:",
+        asignacion.ciclo,
+        "Torneo:",
+        asignacion.torneo
+    );
+
+
+
+
+    /*
+    --------------------------------------------------------
+    MAPA DE ANIMACIONES
+    --------------------------------------------------------
+    */
+
+    
+
+// ANIMACION = "A009;
+
+
+
 
     /*
     --------------------------------------------------------
