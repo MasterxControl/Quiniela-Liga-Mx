@@ -101,10 +101,10 @@ PRESENTACION.jornada_id =
 
     const animaciones = {
 
-	"1":  "A001",
+		"1":  "A001",
         "2":  "A002",
         "3":  "A003",        
-	"4":  "A004",
+		"4":  "A004",
         "5":  "A005",
         "6":  "A006",
         "7":  "A007",
@@ -123,7 +123,7 @@ PRESENTACION.jornada_id =
 
 
     ANIMACION =
-        animaciones[numero] || "A018";
+        animaciones[numero] || "A001";
 
 
     console.log(
